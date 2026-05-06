@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "249668614736",
+    "project_id": "clothes-shop-1ae41",
+    "storage_bucket": "clothes-shop-1ae41.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:249668614736:android:f466fcbcc4e5be46f92f55",
+        "android_client_info": {
+          "package_name": "clothes_shop.com"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBZ2CPcJgwrjJpP2JNQxF2Pq8zKTvrGb48"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:249668614736:android:0008edd559a0a8cbf92f55",
+        "android_client_info": {
+          "package_name": "com.example.clothes_shop"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBZ2CPcJgwrjJpP2JNQxF2Pq8zKTvrGb48"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
