@@ -55,34 +55,6 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  Future<void> _forgotPassword() async {
-    if (_emailController.text.isEmpty) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter your email first.')),
-      );
-      return;
-    }
-
-    if (!mounted) return;
-    setState(() => _isLoading = true);
-    final provider = context.read<ShopProvider>();
-    final message = await provider.resetPassword(_emailController.text);
-    
-    if (!mounted) return;
-    setState(() => _isLoading = false);
-
-    if (message != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message), backgroundColor: red),
-      );
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Password reset email sent.')),
-      );
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final firebaseAvailable = context.select<ShopProvider, bool>((p) => p.firebaseAvailable);
@@ -242,17 +214,6 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 10),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(
-                    onPressed: _forgotPassword,
-                    child: Text(
-                      _isRegisterMode ? 'Already have account?' : 'Forgot password?',
-                      style: const TextStyle(color: red),
-                    ),
-                  ),
-                ),
                 const SizedBox(height: 24),
                 SizedBox(
                   width: double.infinity,
@@ -275,79 +236,6 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
                 const SizedBox(height: 28),
-                const Row(
-                  children: [
-                    Expanded(child: Divider(color: Colors.grey)),
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 12),
-                      child: Text('or', style: TextStyle(color: Colors.grey)),
-                    ),
-                    Expanded(child: Divider(color: Colors.grey)),
-                  ],
-                ),
-                const SizedBox(height: 24),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: _isLoading ? null : () async {
-                          setState(() => _isLoading = true);
-                          final message = await context.read<ShopProvider>().signInWithGoogle();
-                          if (!mounted) return;
-                          setState(() => _isLoading = false);
-                          if (message != null) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text(message), backgroundColor: red),
-                            );
-                          }
-                        },
-                        icon: const Text(
-                          'G',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w900,
-                            color: red,
-                          ),
-                        ),
-                        label: const Text(
-                          'Google',
-                          style: TextStyle(color: navy),
-                        ),
-                        style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          side: const BorderSide(color: Colors.grey),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () {},
-                        icon: const Text(
-                          'f',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w900,
-                            color: Color(0xFF1877F2),
-                          ),
-                        ),
-                        label: const Text(
-                          'Facebook',
-                          style: TextStyle(color: navy),
-                        ),
-                        style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          side: const BorderSide(color: Colors.grey),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 32),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [

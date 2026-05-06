@@ -1,8 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:google_sign_in/google_sign_in.dart';
-import 'package:flutter/foundation.dart' show kIsWeb, debugPrint;
+import 'package:flutter/foundation.dart' show debugPrint;
 import '../firebase_options.dart';
 import '../models/cart_item_model.dart';
 import '../models/order_model.dart';
@@ -61,10 +60,6 @@ class FirebaseService {
       });
     }
     return credential;
-  }
-
-  static Future<void> resetPassword(String email) {
-    return auth.sendPasswordResetEmail(email: email.trim());
   }
 
   static Future<void> signOut() {
@@ -167,7 +162,7 @@ class FirebaseService {
     }
   }
 
-  static Future<void> placeOrder(String uid, List<CartItemModel> items, String shippingAddress) async {
+  static Future<String> placeOrder(String uid, List<CartItemModel> items, String shippingAddress) async {
     final total = items.fold<double>(0, (previousValue, item) => previousValue + item.totalPrice);
     final orderRef = ordersRef(uid).doc();
     await orderRef.set({
@@ -196,27 +191,7 @@ class FirebaseService {
     });
 
     await clearCart(uid);
+    return orderRef.id;
   }
 
-  static Future<UserCredential> signInWithGoogle() async {
-    final googleUser = await GoogleSignIn().signIn();
-    if (googleUser == null) {
-      throw FirebaseAuthException(message: 'Google sign in aborted.', code: 'ERROR_ABORTED_BY_USER');
-    }
-    final googleAuth = await googleUser.authentication;
-    final credential = GoogleAuthProvider.credential(
-      accessToken: googleAuth.accessToken,
-      idToken: googleAuth.idToken,
-    );
-    final userCredential = await auth.signInWithCredential(credential);
-    final user = userCredential.user;
-    if (user != null) {
-      await userDoc(user.uid).set({
-        'displayName': user.displayName ?? 'Guest',
-        'email': user.email ?? '',
-        'createdAt': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
-    }
-    return userCredential;
-  }
 }

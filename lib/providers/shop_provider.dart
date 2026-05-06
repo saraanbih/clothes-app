@@ -82,12 +82,35 @@ class ShopProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  String _friendlyAuthMessage(FirebaseAuthException error, String defaultMessage) {
+    switch (error.code) {
+      case 'invalid-email':
+        return 'Please enter a valid email address.';
+      case 'user-disabled':
+        return 'This account has been disabled.';
+      case 'user-not-found':
+        return 'No account was found with this email.';
+      case 'wrong-password':
+        return 'Incorrect password. Please try again.';
+      case 'email-already-in-use':
+        return 'An account already exists with this email.';
+      case 'weak-password':
+        return 'Password must be at least 6 characters.';
+      case 'too-many-requests':
+        return 'Too many attempts. Try again later.';
+      case 'network-request-failed':
+        return 'Network error. Check your connection.';
+      default:
+        return error.message ?? defaultMessage;
+    }
+  }
+
   Future<String?> signIn(String email, String password) async {
     try {
       await FirebaseService.signIn(email, password);
       return null;
     } on FirebaseAuthException catch (error) {
-      return error.message ?? 'Unable to sign in.';
+      return _friendlyAuthMessage(error, 'Unable to sign in.');
     } catch (error) {
       return 'Unable to sign in at the moment.';
     }
@@ -98,31 +121,9 @@ class ShopProvider extends ChangeNotifier {
       await FirebaseService.registerUser(displayName, email, password);
       return null;
     } on FirebaseAuthException catch (error) {
-      return error.message ?? 'Unable to create account.';
+      return _friendlyAuthMessage(error, 'Unable to create account.');
     } catch (error) {
       return 'Unable to create account at the moment.';
-    }
-  }
-
-  Future<String?> resetPassword(String email) async {
-    try {
-      await FirebaseService.resetPassword(email);
-      return null;
-    } on FirebaseAuthException catch (error) {
-      return error.message ?? 'Unable to reset password.';
-    } catch (error) {
-      return 'Unable to reset password right now.';
-    }
-  }
-
-  Future<String?> signInWithGoogle() async {
-    try {
-      await FirebaseService.signInWithGoogle();
-      return null;
-    } on FirebaseAuthException catch (error) {
-      return error.message ?? 'Google sign in failed.';
-    } catch (error) {
-      return 'An unexpected error occurred during Google sign in.';
     }
   }
 
@@ -218,12 +219,13 @@ class ShopProvider extends ChangeNotifier {
     await FirebaseService.toggleWishlistItem(currentUser!.uid, product, exists);
   }
 
-  Future<void> placeOrder(String shippingAddress) async {
-    if (currentUser == null || cartItems.isEmpty) return;
-    await FirebaseService.placeOrder(currentUser!.uid, cartItems, shippingAddress);
+  Future<String?> placeOrder(String shippingAddress) async {
+    if (currentUser == null || cartItems.isEmpty) return null;
+    final orderId = await FirebaseService.placeOrder(currentUser!.uid, cartItems, shippingAddress);
     orders = await FirebaseService.fetchOrders(currentUser!.uid);
     cartItems = [];
     notifyListeners();
+    return orderId;
   }
 
   int get cartCount => cartItems.fold<int>(0, (previousValue, item) => previousValue + item.quantity);

@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/shop_provider.dart';
 import 'wishlist_screen.dart';
-import 'orderconfirmation_screen.dart';
+import 'orders_screen.dart';
+import 'profile_feature_screens.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -32,7 +33,7 @@ class ProfileScreen extends StatelessWidget {
                     onTap: () {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (context) => const OrderConfirmationScreen()),
+                        MaterialPageRoute(builder: (context) => const OrdersScreen()),
                       );
                     },
                   ),
@@ -41,7 +42,10 @@ class ProfileScreen extends StatelessWidget {
                     icon: Icons.location_on_outlined,
                     label: 'Saved Addresses',
                     onTap: () {
-                      _showComingSoon(context, 'Addresses');
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => const SavedAddressesScreen()),
+                      );
                     },
                   ),
 
@@ -60,7 +64,10 @@ class ProfileScreen extends StatelessWidget {
                     icon: Icons.credit_card_outlined,
                     label: 'Payment Methods',
                     onTap: () {
-                      _showComingSoon(context, 'Payment Methods');
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => const PaymentMethodsScreen()),
+                      );
                     },
                   ),
 
@@ -68,7 +75,10 @@ class ProfileScreen extends StatelessWidget {
                     icon: Icons.notifications_outlined,
                     label: 'Notifications',
                     onTap: () {
-                      _showComingSoon(context, 'Notifications');
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => const NotificationsScreen()),
+                      );
                     },
                   ),
 
@@ -76,7 +86,10 @@ class ProfileScreen extends StatelessWidget {
                     icon: Icons.settings_outlined,
                     label: 'Settings',
                     onTap: () {
-                      _showComingSoon(context, 'Settings');
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => const SettingsScreen()),
+                      );
                     },
                   ),
 
@@ -235,16 +248,6 @@ class ProfileScreen extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  void _showComingSoon(BuildContext context, String feature) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('$feature feature coming soon!'),
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 2),
       ),
     );
   }

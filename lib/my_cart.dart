@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'orderconfirmation_screen.dart';
+import 'checkout_screen.dart';
 import 'providers/shop_provider.dart';
 
 class CartScreen extends StatelessWidget {
@@ -80,18 +80,13 @@ class CartScreen extends StatelessWidget {
                   ),
                   onPressed: cartItems.isEmpty
                       ? null
-                      : () async {
-                          await provider.placeOrder(
-                            '123 Main Street, Cairo, Egypt',
+                      : () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const CheckoutScreen(),
+                            ),
                           );
-                          if (context.mounted) {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const OrderConfirmationScreen(),
-                              ),
-                            );
-                          }
                         },
                   child: const Text('Proceed to Checkout →'),
                 ),

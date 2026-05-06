@@ -13,6 +13,7 @@ class CheckoutScreen extends StatefulWidget {
 
 class _CheckoutPageState extends State<CheckoutScreen> {
   String _paymentMethod = 'card';
+  bool _isSubmitting = false;
 
   final _nameController       = TextEditingController();
   final _streetController     = TextEditingController();
@@ -219,7 +220,7 @@ class _CheckoutPageState extends State<CheckoutScreen> {
               width: double.infinity,
               height: 54,
               child: ElevatedButton(
-                onPressed: _placeOrder,
+                onPressed: _isSubmitting ? null : _placeOrder,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFFE8553E),
                   foregroundColor: Colors.white,
@@ -228,13 +229,15 @@ class _CheckoutPageState extends State<CheckoutScreen> {
                   ),
                   elevation: 0,
                 ),
-                child: const Text(
-                  'Place Order 🛍️',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
+                child: _isSubmitting
+                    ? const CircularProgressIndicator(color: Colors.white)
+                    : const Text(
+                        'Place Order 🛍️',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
               ),
             ),
           ],
@@ -346,24 +349,62 @@ class _CheckoutPageState extends State<CheckoutScreen> {
 
   void _placeOrder() async {
     final provider = context.read<ShopProvider>();
-    final address = "${_streetController.text}, ${_cityController.text}, ${_zipController.text}";
-    
-    try {
-      await provider.placeOrder(address);
-      if (mounted) {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-            builder: (_) => const OrderConfirmationScreen(),
-          ),
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to place order: $e')),
-        );
+    final address = _streetController.text.trim();
+    final city = _cityController.text.trim();
+    final zip = _zipController.text.trim();
+    final name = _nameController.text.trim();
+
+    if (name.isEmpty || address.isEmpty || city.isEmpty || zip.isEmpty) {
+      _showError('Please fill in all delivery address fields.');
+      return;
+    }
+
+    if (_paymentMethod == 'card') {
+      final cardNumber = _cardNumberController.text.trim();
+      final expiry = _mmyyController.text.trim();
+      final cvv = _cvvController.text.trim();
+
+      if (cardNumber.length < 16 || expiry.length < 4 || cvv.length < 3) {
+        _showError('Please enter valid card payment details.');
+        return;
       }
     }
+
+    if (provider.cartItems.isEmpty) {
+      _showError('Your cart is empty. Add items before placing an order.');
+      return;
+    }
+
+    final shippingAddress = '$name, $address, $city, $zip';
+    final itemCount = provider.cartItems.fold<int>(0, (prev, item) => prev + item.quantity);
+    final total = provider.cartItems.fold<double>(0, (prev, item) => prev + item.totalPrice);
+
+    setState(() => _isSubmitting = true);
+    try {
+      final orderId = await provider.placeOrder(shippingAddress);
+      if (!mounted) return;
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => OrderConfirmationScreen(
+            itemCount: itemCount,
+            total: total,
+            shippingAddress: shippingAddress,
+            orderId: orderId ?? '',
+          ),
+        ),
+      );
+    } catch (e) {
+      _showError('Failed to place order. Please try again.');
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
+    }
+  }
+
+  void _showError(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), backgroundColor: Colors.redAccent),
+    );
   }
 }

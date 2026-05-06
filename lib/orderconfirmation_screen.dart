@@ -1,7 +1,18 @@
 import 'package:flutter/material.dart';
 
 class OrderConfirmationScreen extends StatelessWidget {
-  const OrderConfirmationScreen({super.key});
+  final String orderId;
+  final int itemCount;
+  final double total;
+  final String shippingAddress;
+
+  const OrderConfirmationScreen({
+    super.key,
+    required this.orderId,
+    required this.itemCount,
+    required this.total,
+    required this.shippingAddress,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -69,12 +80,12 @@ class OrderConfirmationScreen extends StatelessWidget {
                 ),
                 child: Column(
                   children: [
-                    _detailRow('Order #', '#DRP-20481',
+                    _detailRow('Order #', orderId.isNotEmpty ? orderId : 'DRP-XXXX',
                         valueColor: const Color(0xFF1A1A1A)),
                     const SizedBox(height: 12),
-                    _detailRow('Items', '3 items'),
+                    _detailRow('Items', '$itemCount item${itemCount == 1 ? '' : 's'}'),
                     const SizedBox(height: 12),
-                    _detailRow('Total', '\$109.00',
+                    _detailRow('Total', '\$${total.toStringAsFixed(2)}',
                         valueColor: const Color(0xFFE8553E)),
                     const SizedBox(height: 12),
                     _detailRow('Estimated', '3–5 days'),
@@ -123,7 +134,7 @@ class OrderConfirmationScreen extends StatelessWidget {
                 height: 52,
                 child: OutlinedButton(
                   onPressed: () {
-                    
+                    Navigator.of(context).popUntil((route) => route.isFirst);
                   },
                   style: OutlinedButton.styleFrom(
                     side: const BorderSide(
